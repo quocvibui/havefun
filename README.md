@@ -1,112 +1,109 @@
 # HaveFun - Dynamic Terminal Visualization
 
-A mesmerizing, never-ending terminal visualization program that creates mathematically interesting patterns using plasma effects and wave interference.
+A mesmerizing terminal visualization with mathematically interesting, never-ending patterns.
 
 ## Features
 
-- **Real-time Animation**: Continuously evolving patterns that never repeat
-- **Mathematical Beauty**: Uses wave interference, trigonometric functions, and plasma algorithms
-- **Dynamic Scaling**: Automatically adjusts to terminal window size
-- **True Color Support**: Utilizes RGB colors for smooth gradients
-- **Performance**: Runs at ~30 FPS with optimized rendering
-- **Clean Exit**: Press 'q' or Ctrl+C to quit gracefully
+- **3 Visual Patterns**: Plasma waves, ASCII art, and Matrix-style digital rain
+- **Real-time Animation**: Continuously evolving patterns at ~30 FPS
+- **Dynamic Scaling**: Automatically adapts to terminal size
+- **Zero Dependencies**: Pure C with standard Unix libraries
 
-## Technical Details
-
-### Mathematics Behind the Visualization
-
-The visualization uses a plasma effect algorithm that combines multiple sine waves:
-
-1. **Horizontal waves**: `sin(x * frequency + time)`
-2. **Vertical waves**: `sin(y * frequency + time)`
-3. **Diagonal waves**: `sin((x + y) * frequency + time)`
-4. **Radial waves**: `sin(distance_from_center - time)`
-5. **Spiral patterns**: `sin(angle + distance + time)`
-
-The interference of these waves creates organic, flowing patterns. The color mapping uses phase-shifted sine waves for R, G, and B components, creating a continuously cycling color palette through the spectrum.
-
-### Implementation
-
-- **Terminal Control**: Raw (non-canonical) mode for real-time input
-- **ANSI Escape Codes**: For colors and cursor positioning
-- **Signal Handling**: Clean shutdown on SIGINT/SIGTERM
-- **Frame Rate Control**: Precise timing using nanosleep()
-
-## Building
-
-### Requirements
-
-- GCC compiler
-- Standard Unix libraries (termios, ioctl, math)
-- Works on macOS and Linux (including Pop_OS)
-
-### Compilation
+## Quick Start
 
 ```bash
 make
+./havefun
 ```
 
-This will create the `havefun` executable.
+Press `q` or `Ctrl+C` to quit.
 
-### Cleaning
+## Patterns
+
+### Plasma (Default)
+Colorful wave interference using 7 simultaneous trigonometric functions creating organic flowing patterns with RGB gradients.
 
 ```bash
-make clean
+./havefun              # Default
+./havefun -p plasma
+```
+
+### ASCII
+Pure monochrome visualization using density-based character mapping. Works on any terminal without color support.
+
+```bash
+./havefun -p ascii
+```
+
+### Rain
+Matrix-style digital rain with falling characters, glowing trails, and variable speeds.
+
+```bash
+./havefun -p rain
 ```
 
 ## Usage
 
-Simply run:
+```
+Options:
+  -h           Show help message
+  -l           List all patterns
+  -p PATTERN   Select pattern (plasma|ascii|rain)
+  -v           Show version
 
-```bash
-./havefun
+Controls:
+  q            Quit
+  Ctrl+C       Quit
 ```
 
-**Controls:**
-- Press `q` to quit
-- Press `Ctrl+C` to quit
+## Build
 
-The visualization will automatically adapt to your terminal size. Try resizing your terminal window while it's running!
+```bash
+make              # Build
+make clean        # Clean build artifacts
+make run-plasma   # Build and run plasma
+make run-ascii    # Build and run ASCII
+make run-rain     # Build and run rain
+```
+
+**Requirements:**
+- GCC compiler
+- Standard Unix libraries (termios, ioctl, math)
+- macOS or Linux (Pop_OS, Ubuntu, etc.)
 
 ## Project Structure
 
 ```
 .
-├── Makefile              # Build configuration
-├── README.md             # This file
+├── Makefile
+├── README.md
 ├── src/
-│   ├── main.c           # Main program loop and initialization
-│   ├── terminal.c       # Terminal control implementation
-│   ├── terminal.h       # Terminal control interface
-│   ├── visualization.c  # Plasma effect implementation
-│   └── visualization.h  # Visualization interface
-└── build/               # Build artifacts (generated)
+│   ├── main.c                 # CLI parsing, main loop
+│   ├── terminal.c/h           # Terminal control
+│   ├── visualization.c/h      # Pattern manager
+│   └── patterns/
+│       ├── pattern_plasma.c/h
+│       ├── pattern_ascii.c/h
+│       └── pattern_rain.c/h
+└── build/                     # Build artifacts
 ```
 
-## Code Style
+## Architecture
 
-This project follows the Linux kernel coding style:
+Clean modular design following Linux kernel coding style:
 
-- Tab indentation (8 spaces)
-- K&R brace style
-- Descriptive function and variable names
-- Comprehensive comments
-- Error checking on system calls
+- **Terminal Module**: Raw mode, ANSI codes, cursor/color control
+- **Pattern Manager**: Registry-based pattern selection with function pointers
+- **Pattern Implementations**: Self-contained with `init`, `update`, `render`, `cleanup`
 
-## Compatibility
+## Adding Patterns
 
-- **macOS**: Fully supported
-- **Linux** (Pop_OS, Ubuntu, etc.): Fully supported
-- **Terminal Requirements**: True color support recommended for best experience
-
-## Performance Notes
-
-The program renders approximately 30 frames per second. On modern hardware, it should consume minimal CPU while providing smooth animation.
+1. Create `src/patterns/pattern_name.c/h`
+2. Implement: `init()`, `update()`, `render()`, `cleanup()`
+3. Add to `enum pattern_type` in `visualization.h`
+4. Register in `pattern_registry[]` in `visualization.c`
+5. Update `Makefile` sources
 
 ## License
 
-This is free and unencumbered software released into the public domain.
-
-## Acknowledgments
-
-Inspired by classic demoscene plasma effects and mathematical visualizations.
+Public domain - free and unencumbered software.

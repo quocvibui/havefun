@@ -36,9 +36,8 @@ int terminal_init(void)
 	/* Control flags: set 8 bit chars */
 	raw.c_cflag |= (CS8);
 
-	/* Local flags: echoing off, canonical off, no extended functions,
-	 * no signal chars (^Z,^C) */
-	raw.c_lflag &= ~(ECHO | ICANON | IEXTEN | ISIG);
+	/* Local flags: echoing off, canonical off, no extended functions */
+	raw.c_lflag &= ~(ECHO | ICANON | IEXTEN);
 
 	/* Control chars: set return condition: min number of bytes and timer */
 	raw.c_cc[VMIN] = 0;  /* Return each byte, or zero for timeout */

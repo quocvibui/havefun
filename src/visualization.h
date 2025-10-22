@@ -1,10 +1,9 @@
 /*
- * visualization.h - Dynamic visualization effects
+ * visualization.h - Pattern manager and selector
  *
- * This module implements mathematically interesting visual patterns
- * using wave interference, plasma effects, and color gradients.
- * The visualization continuously evolves based on time and creates
- * never-ending animated patterns.
+ * Provides a unified interface for managing different visualization
+ * patterns. Acts as a registry and coordinator for all available
+ * patterns (plasma, ascii, rain, etc.).
  */
 
 #ifndef VISUALIZATION_H
@@ -13,71 +12,87 @@
 #include "terminal.h"
 
 /*
- * Structure to hold visualization state
+ * Pattern type enumeration
  */
-struct viz_state {
-	double time;           /* Current time value for animation */
-	int width;             /* Current terminal width */
-	int height;            /* Current terminal height */
-	double time_scale;     /* Speed of animation */
-	int frame_count;       /* Total frames rendered */
+enum pattern_type {
+	PATTERN_PLASMA = 0,
+	PATTERN_ASCII,
+	PATTERN_RAIN,
+	PATTERN_COUNT  /* Total number of patterns */
 };
 
 /*
- * viz_init - Initialize visualization state
- * @state: Pointer to viz_state structure to initialize
- *
- * Sets up initial state for the visualization engine.
+ * Pattern function pointers
  */
-void viz_init(struct viz_state *state);
+struct pattern_ops {
+	void (*init)(void *state);
+	void (*update)(void *state, struct term_size *term_size);
+	void (*render)(void *state, struct term_size *term_size);
+	void (*cleanup)(void *state);
+};
 
 /*
- * viz_update - Update visualization state for next frame
+ * Main visualization state
+ */
+struct viz_state {
+	enum pattern_type current_pattern;  /* Active pattern */
+	void *pattern_state;                /* Pattern-specific state */
+	struct pattern_ops ops;             /* Pattern operations */
+	int frame_count;                    /* Total frames rendered */
+};
+
+/*
+ * viz_init - Initialize visualization with specific pattern
  * @state: Pointer to viz_state structure
+ * @pattern: Pattern type to initialize
+ *
+ * Sets up the visualization manager and initializes the
+ * selected pattern's state and operations.
+ *
+ * Return: 0 on success, -1 on failure
+ */
+int viz_init(struct viz_state *state, enum pattern_type pattern);
+
+/*
+ * viz_update - Update current pattern for next frame
+ * @state: Pointer to viz_state
  * @term_size: Current terminal dimensions
  *
- * Updates the time and any other state variables needed for
- * the next frame of animation. Handles terminal resize events.
+ * Delegates to the current pattern's update function.
  */
 void viz_update(struct viz_state *state, struct term_size *term_size);
 
 /*
- * viz_render - Render current frame to terminal
- * @state: Pointer to current viz_state
+ * viz_render - Render current pattern to terminal
+ * @state: Pointer to viz_state
+ * @term_size: Terminal dimensions
  *
- * Calculates and renders the plasma/wave effect for the current frame.
- * Uses mathematical functions to create interference patterns and
- * maps them to RGB colors for display.
+ * Delegates to the current pattern's render function.
  */
-void viz_render(struct viz_state *state);
+void viz_render(struct viz_state *state, struct term_size *term_size);
 
 /*
- * viz_compute_plasma - Compute plasma value at given coordinates
- * @x: X coordinate
- * @y: Y coordinate
- * @time: Current time value
- * @width: Terminal width for normalization
- * @height: Terminal height for normalization
+ * viz_cleanup - Clean up visualization resources
+ * @state: Pointer to viz_state
  *
- * Computes the plasma effect value using wave interference.
- * The formula combines multiple sine waves at different frequencies
- * and phases to create organic, flowing patterns.
- *
- * Return: Plasma value in range [-4.0, 4.0] approximately
+ * Cleans up pattern-specific resources and frees memory.
  */
-double viz_compute_plasma(int x, int y, double time, int width, int height);
+void viz_cleanup(struct viz_state *state);
 
 /*
- * viz_value_to_rgb - Convert plasma value to RGB color
- * @value: Plasma value from viz_compute_plasma
- * @r: Pointer to store red component (0-255)
- * @g: Pointer to store green component (0-255)
- * @b: Pointer to store blue component (0-255)
+ * viz_get_pattern_name - Get human-readable pattern name
+ * @pattern: Pattern type
  *
- * Maps a continuous plasma value to smooth RGB color transitions.
- * Uses trigonometric functions offset by phase to create
- * a continuously cycling color palette.
+ * Return: String name of the pattern
  */
-void viz_value_to_rgb(double value, int *r, int *g, int *b);
+const char *viz_get_pattern_name(enum pattern_type pattern);
+
+/*
+ * viz_get_pattern_description - Get pattern description
+ * @pattern: Pattern type
+ *
+ * Return: String description of the pattern
+ */
+const char *viz_get_pattern_description(enum pattern_type pattern);
 
 #endif /* VISUALIZATION_H */
